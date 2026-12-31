@@ -188,10 +188,4 @@ h2 {
 .no-bottom {
   margin-bottom: 0px;
 }
-
-@media (max-width: 800px) {
-  .event-section--upcoming {
-    padding: var(--space-s);
-  }
-}
 </style>
