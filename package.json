@@ -8,17 +8,17 @@
     "preview": "nuxt preview"
   },
   "dependencies": {
-    "@cf-wasm/photon": "^0.4.0",
-    "@notionhq/client": "^5.24.0",
-    "@supabase/supabase-js": "^2.112.3",
-    "highlight.js": "^11.11.2",
-    "mermaid": "^11.16.1",
-    "nuxt": "^4.5.2",
+    "@cf-wasm/photon": "^0.4.2",
+    "@notionhq/client": "^5.35.2",
+    "@supabase/supabase-js": "^2.121.0",
+    "highlight.js": "^11.13.0",
+    "mermaid": "^11.17.2",
+    "nuxt": "^4.7.1",
     "tone": "^15.1.22",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "tsx": "^4.23.12",
+    "tsx": "^4.23.18",
     "typescript": "^5.9.3"
   }
 }

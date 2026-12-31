@@ -2,6 +2,7 @@
 import EventCard from './organisms/EventCard.vue';
 import EvnetCardSkelton from './organisms/EvnetCardSkelton.vue';
 import { type ListEventResult } from "../server/service/event.service.types"
+import { partitionEventsByVisitTime } from '../composables/useEventSections';
 
 const isShowTags = ref(false);
 const isMenuShown = ref(true);
@@ -17,6 +18,24 @@ const pagination = useFetch(() => `/api/event/pagination`, { method: "get" });
 const eventList = useFetch<ListEventResult[]>(() => `/api/event/list-events${queryparam.value}`, { method: "get" });
 
 const events = computed(() => eventList.data.value ?? [])
+
+const nuxtApp = useNuxtApp();
+const visitedAt = useState<number>('events-visited-at', () => Date.now());
+if (import.meta.client && !nuxtApp.isHydrating) {
+  visitedAt.value = Date.now();
+}
+onMounted(() => {
+  visitedAt.value = Date.now();
+});
+
+const currentPage = computed(() => {
+  const parsed = Number(page.value);
+  return Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
+});
+
+const eventSections = computed(() =>
+  partitionEventsByVisitTime(events.value, visitedAt.value, currentPage.value)
+);
 
 watch(() => eventList.error.value, (err) => {
   if (err) {
@@ -66,16 +85,36 @@ watch(isMenuShown, () => {
       <h1>Events</h1>
       <Border></Border>
       <p>new → old</p>
-      <Border></Border>
+      <Border class="no-bottom"></Border>
 
-      <div class="flex-vert gap-20 article-list">
+      <div class="flex-vert article-list">
         <template v-if="eventList.status.value === 'pending' || !eventList.data.value">
           <EvnetCardSkelton v-for="i in 5" :key="i" />
         </template>
         <template v-else>
-          <EventCard v-for="event in events" :key="event.id" :id="event.id" :title="event.title" :date="event.date"
-            :image-url="event.imageUrl" :venue="event.venue">
-          </EventCard>
+          <template v-if="eventSections.shouldShowSections">
+            <section v-if="eventSections.upcomingEvents.length > 0"
+              class="flex-vert event-section event-section--upcoming">
+              <h1>Upcoming</h1>
+              <Border></Border>
+              <EventCard v-for="event in eventSections.upcomingEvents" :key="event.id" :id="event.id"
+                :title="event.title" :date="event.date" :image-url="event.imageUrl" :venue="event.venue">
+              </EventCard>
+            </section>
+            <section v-if="eventSections.previousEvents.length > 0"
+              class="flex-vert event-section event-section--previous">
+              <h1>Previous Events</h1>
+              <Border></Border>
+              <EventCard v-for="event in eventSections.previousEvents" :key="event.id" :id="event.id"
+                :title="event.title" :date="event.date" :image-url="event.imageUrl" :venue="event.venue">
+              </EventCard>
+            </section>
+          </template>
+          <template v-else>
+            <EventCard v-for="event in events" :key="event.id" :id="event.id" :title="event.title" :date="event.date"
+              :image-url="event.imageUrl" :venue="event.venue">
+            </EventCard>
+          </template>
         </template>
       </div>
       <div class="center--">
@@ -152,5 +191,45 @@ h2 {
 .article-list {
   max-width: 800px;
   min-height: 80svh;
+}
+
+.event-section {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.event-section+.event-section {
+  margin-top: var(--space-l);
+}
+
+.event-section--upcoming {
+  width: 100%;
+  border-left: solid #0014FE 16px;
+}
+
+.section-heading {
+  padding-bottom: var(--space-xs);
+}
+
+.event-section--upcoming h1 {
+  margin-top: 32px;
+}
+
+.event-section--upcoming>h1 {
+  padding-left: 4px;
+}
+
+.event-section--previous .section-heading {
+  border-bottom: 2px solid var(--text-color);
+}
+
+.no-bottom {
+  margin-bottom: 0px;
+}
+
+@media (max-width: 800px) {
+  .event-section--upcoming {
+    padding: var(--space-s);
+  }
 }
 </style>
