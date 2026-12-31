@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import EventCard from '~/components/organisms/EventCard.vue';
-import EventCardSkeleton from '~/components/organisms/EventCardSkeleton.vue';
-import Pagination from '~/components/organisms/Pagination.vue';
-import { type ListEventResult } from "~/server/service/event.service.types";
+import EventCard from './organisms/EventCard.vue';
+import EvnetCardSkelton from './organisms/EvnetCardSkelton.vue';
+import { type ListEventResult } from "../server/service/event.service.types"
+import { partitionEventsByVisitTime } from '../composables/useEventSections';
 
 const isShowTags = ref(false);
 const isMenuShown = ref(true);
@@ -17,7 +17,7 @@ const queryparam = computed(() => `?page=${page.value}${tags.value}${keyword.val
 const pagination = useFetch(() => `/api/event/pagination`, { method: "get" });
 const eventList = useFetch<ListEventResult[]>(() => `/api/event/list-events${queryparam.value}`, { method: "get" });
 
-const events = computed(() => eventList.data.value ?? []);
+const events = computed(() => eventList.data.value ?? [])
 
 watch(() => eventList.error.value, (err) => {
   if (err) {
@@ -66,11 +66,11 @@ watch(isMenuShown, () => {
       <h1>Events</h1>
       <Border></Border>
       <p>new → old</p>
-      <Border></Border>
+      <Border class="no-bottom"></Border>
 
-      <div class="flex-vert gap-20 article-list">
+      <div class="flex-vert article-list">
         <template v-if="eventList.status.value === 'pending' || !eventList.data.value">
-          <EventCardSkeleton v-for="i in 10" :key="i" />
+          <EvnetCardSkelton v-for="i in 5" :key="i" />
         </template>
         <template v-else>
           <EventCard v-for="event in events" :key="event.id" :id="event.id" :title="event.title" :date="event.date"
@@ -114,5 +114,45 @@ h2 {
 .article-list {
   max-width: 800px;
   min-height: 50svh;
+}
+
+.event-section {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.event-section+.event-section {
+  margin-top: var(--space-l);
+}
+
+.event-section--upcoming {
+  width: 100%;
+  border-left: solid #0014FE 16px;
+}
+
+.section-heading {
+  padding-bottom: var(--space-xs);
+}
+
+.event-section--upcoming h1 {
+  margin-top: 32px;
+}
+
+.event-section--upcoming>h1 {
+  padding-left: 4px;
+}
+
+.event-section--previous .section-heading {
+  border-bottom: 2px solid var(--text-color);
+}
+
+.no-bottom {
+  margin-bottom: 0px;
+}
+
+@media (max-width: 800px) {
+  .event-section--upcoming {
+    padding: var(--space-s);
+  }
 }
 </style>
