@@ -43,11 +43,7 @@ export default defineNuxtConfig({
         { property: 'og:type', content: 'website' },
         { property: 'og:title', content: 'portfolio site of braven' },
         { property: 'og:description', content: '活動履歴やブログをまとめています。' },
-<<<<<<< HEAD
-        { property: 'og:url', content: 'https://braveeeeen.com' },
-=======
         { property: 'og:url', content: 'https://braveeeeen.com/' },
->>>>>>> main
         { property: 'og:image', content: 'https://braveeeeen.com/ogp.png' }, // 絶対パスで指定
 
         // X (Twitter) Card 共通設定

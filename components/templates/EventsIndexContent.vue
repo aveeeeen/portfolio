@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import EventCard from './organisms/EventCard.vue';
-import EvnetCardSkelton from './organisms/EvnetCardSkelton.vue';
-import { type ListEventResult } from "../server/service/event.service.types"
-import { partitionEventsByVisitTime } from '../composables/useEventSections';
+import EventCard from '~/components/organisms/EventCard.vue';
+import EventCardSkeleton from '~/components/organisms/EventCardSkeleton.vue';
+import Pagination from '~/components/organisms/Pagination.vue';
+import { type ListEventResult } from "~/server/service/event.service.types";
+import { partitionEventsByVisitTime } from '~/composables/useEventSections';
 
 const isShowTags = ref(false);
 const isMenuShown = ref(true);
@@ -17,7 +18,25 @@ const queryparam = computed(() => `?page=${page.value}${tags.value}${keyword.val
 const pagination = useFetch(() => `/api/event/pagination`, { method: "get" });
 const eventList = useFetch<ListEventResult[]>(() => `/api/event/list-events${queryparam.value}`, { method: "get" });
 
-const events = computed(() => eventList.data.value ?? [])
+const events = computed(() => eventList.data.value ?? []);
+
+const nuxtApp = useNuxtApp();
+const visitedAt = useState<number>('events-visited-at', () => Date.now());
+if (import.meta.client && !nuxtApp.isHydrating) {
+  visitedAt.value = Date.now();
+}
+onMounted(() => {
+  visitedAt.value = Date.now();
+});
+
+const currentPage = computed(() => {
+  const parsed = Number(page.value);
+  return Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
+});
+
+const eventSections = computed(() =>
+  partitionEventsByVisitTime(events.value, visitedAt.value, currentPage.value)
+);
 
 watch(() => eventList.error.value, (err) => {
   if (err) {
@@ -70,12 +89,32 @@ watch(isMenuShown, () => {
 
       <div class="flex-vert article-list">
         <template v-if="eventList.status.value === 'pending' || !eventList.data.value">
-          <EvnetCardSkelton v-for="i in 5" :key="i" />
+          <EventCardSkeleton v-for="i in 10" :key="i" />
         </template>
         <template v-else>
-          <EventCard v-for="event in events" :key="event.id" :id="event.id" :title="event.title" :date="event.date"
-            :image-url="event.imageUrl" :venue="event.venue">
-          </EventCard>
+          <template v-if="eventSections.shouldShowSections">
+            <section v-if="eventSections.upcomingEvents.length > 0"
+              class="flex-vert event-section event-section--upcoming">
+              <h1>Upcoming</h1>
+              <Border></Border>
+              <EventCard v-for="event in eventSections.upcomingEvents" :key="event.id" :id="event.id"
+                :title="event.title" :date="event.date" :image-url="event.imageUrl" :venue="event.venue">
+              </EventCard>
+            </section>
+            <section v-if="eventSections.previousEvents.length > 0"
+              class="flex-vert event-section event-section--previous">
+              <h1>Previous Events</h1>
+              <Border></Border>
+              <EventCard v-for="event in eventSections.previousEvents" :key="event.id" :id="event.id"
+                :title="event.title" :date="event.date" :image-url="event.imageUrl" :venue="event.venue">
+              </EventCard>
+            </section>
+          </template>
+          <template v-else>
+            <EventCard v-for="event in events" :key="event.id" :id="event.id" :title="event.title" :date="event.date"
+              :image-url="event.imageUrl" :venue="event.venue">
+            </EventCard>
+          </template>
         </template>
       </div>
       <Pagination :current-page="page" :total-pages="pagination.data.value?.totalPages" @prev="getPrevContent"
