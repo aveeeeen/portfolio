@@ -93,21 +93,23 @@ watch(isMenuShown, () => {
         </template>
         <template v-else>
           <template v-if="eventSections.shouldShowSections">
-            <section v-if="eventSections.upcomingEvents.length > 0"
-              class="flex-vert event-section event-section--upcoming">
+            <section v-if="eventSections.upcomingEvents.length > 0" class="event-section event-section--upcoming">
               <h1>Upcoming</h1>
               <Border></Border>
-              <EventCard v-for="event in eventSections.upcomingEvents" :key="event.id" :id="event.id"
-                :title="event.title" :date="event.date" :image-url="event.imageUrl" :venue="event.venue">
-              </EventCard>
+              <div class="flex-vert gap-20">
+                <EventCard v-for="event in eventSections.upcomingEvents" :key="event.id" :id="event.id"
+                  :title="event.title" :date="event.date" :image-url="event.imageUrl" :venue="event.venue">
+                </EventCard>
+              </div>
             </section>
-            <section v-if="eventSections.previousEvents.length > 0"
-              class="flex-vert event-section event-section--previous">
+            <section v-if="eventSections.previousEvents.length > 0" class="event-section event-section--previous">
               <h1>Previous Events</h1>
               <Border></Border>
-              <EventCard v-for="event in eventSections.previousEvents" :key="event.id" :id="event.id"
-                :title="event.title" :date="event.date" :image-url="event.imageUrl" :venue="event.venue">
-              </EventCard>
+              <div class="flex-vert gap-20">
+                <EventCard v-for="event in eventSections.previousEvents" :key="event.id" :id="event.id"
+                  :title="event.title" :date="event.date" :image-url="event.imageUrl" :venue="event.venue">
+                </EventCard>
+              </div>
             </section>
           </template>
           <template v-else>
@@ -132,6 +134,10 @@ watch(isMenuShown, () => {
 ul {
   padding-left: 20px;
   display: block;
+}
+
+h1 {
+  line-height: 100%;
 }
 
 h2 {
